@@ -1,0 +1,726 @@
+{
+  "info": {
+    "name": "Acquisition Navigator API",
+    "description": "Backend endpoints for auth, listings, deals, messaging, calculators, favorites, contact, and recommendations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "listingId",
+      "value": ""
+    },
+    {
+      "key": "dealId",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "threadId",
+      "value": ""
+    },
+    {
+      "key": "otherUserId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /api/auth/register (buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"buyer@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"buyer\",\n  \"fullName\": \"Buyer User\",\n  \"phone\": \"+94770000000\",\n  \"nicOrPassport\": \"990011223V\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "POST /api/auth/register (seller)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"seller@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"seller\",\n  \"fullName\": \"Seller User\",\n  \"phone\": \"+94771111111\",\n  \"nicOrPassport\": \"200011223V\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "POST /api/auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('token', res.token); }",
+                  "if (res.user && res.user.id) { pm.environment.set('currentUserId', res.user.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"seller@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET /api/auth/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "PATCH /api/users/me",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Updated Name\",\n  \"phone\": \"+94775555555\",\n  \"nicOrPassport\": \"A1234567\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        },
+        {
+          "name": "PATCH /api/users/me/search-preferences",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"industries\": [\n    \"automotive\",\n    \"services\"\n  ],\n  \"countries\": [\n    \"Sri Lanka\"\n  ],\n  \"minRevenue\": 1000000,\n  \"maxRevenue\": 50000000,\n  \"minAskingPrice\": 2000000,\n  \"maxAskingPrice\": 90000000,\n  \"listingTypes\": [\n    \"full\",\n    \"share\"\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/users/me/search-preferences"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "GET /api/listings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings?page=1&limit=10"
+          }
+        },
+        {
+          "name": "GET /api/listings with filters",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings?industry=automotive&listingType=share&country=Sri%20Lanka&minRevenue=1000000&maxRevenue=50000000&search=tire"
+          }
+        },
+        {
+          "name": "POST /api/listings (seller)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.listing && res.listing._id) { pm.collectionVariables.set('listingId', res.listing._id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingType\": \"share\",\n  \"status\": \"published\",\n  \"title\": \"Certified Tire Retreading Facility\",\n  \"description\": \"Operational SME with stable recurring contracts.\",\n  \"industry\": \"automotive\",\n  \"lifecycleStage\": \"growth\",\n  \"scalability\": \"regional\",\n  \"location\": {\n    \"country\": \"Sri Lanka\",\n    \"region\": \"Western\",\n    \"city\": \"Colombo\",\n    \"addressLine\": \"Colombo 05\"\n  },\n  \"financials\": {\n    \"annualRevenue\": 8500000,\n    \"annualExpenses\": 5200000,\n    \"netProfit\": 3300000,\n    \"ebitda\": 2800000,\n    \"sde\": 3000000,\n    \"growthRatePercent\": 8\n  },\n  \"askingPriceMin\": 26000000,\n  \"askingPriceMax\": 30000000,\n  \"equityOfferedPercent\": 25,\n  \"tourUrl\": \"https://example.com/tour\"\n}"
+            },
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "GET /api/listings/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "POST /api/listings/:id/view",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/listings/{{listingId}}/view"
+          }
+        },
+        {
+          "name": "PATCH /api/listings/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated listing description\",\n  \"askingPriceMin\": 25500000,\n  \"askingPriceMax\": 29500000\n}"
+            },
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "POST /api/listings/:id/valuation/recalculate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}/valuation/recalculate"
+          }
+        },
+        {
+          "name": "POST /api/listings/:id/documents (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/listings/{{listingId}}/documents"
+          }
+        },
+        {
+          "name": "DELETE /api/listings/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deals",
+      "item": [
+        {
+          "name": "POST /api/deals (buyer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.deal && res.deal._id) { pm.collectionVariables.set('dealId', res.deal._id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingId\": \"{{listingId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/deals"
+          }
+        },
+        {
+          "name": "GET /api/deals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/deals"
+          }
+        },
+        {
+          "name": "GET /api/deals/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/deals/{{dealId}}"
+          }
+        },
+        {
+          "name": "PATCH /api/deals/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pipelineStep\": 2,\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/deals/{{dealId}}"
+          }
+        },
+        {
+          "name": "POST /api/deals/:id/tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.deal && Array.isArray(res.deal.tasks) && res.deal.tasks.length) { pm.collectionVariables.set('taskId', res.deal.tasks[res.deal.tasks.length - 1]._id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Review financial documents\",\n  \"status\": \"in_progress\"\n}"
+            },
+            "url": "{{baseUrl}}/api/deals/{{dealId}}/tasks"
+          }
+        },
+        {
+          "name": "PATCH /api/deals/:id/tasks/:taskId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/deals/{{dealId}}/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "POST /api/deals/:id/notes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"NDA signed and seller shared draft P&L.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/deals/{{dealId}}/notes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "GET /api/messages/threads",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/messages/threads"
+          }
+        },
+        {
+          "name": "POST /api/messages/threads",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.thread && res.thread._id) { pm.collectionVariables.set('threadId', res.thread._id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingId\": \"{{listingId}}\",\n  \"otherUserId\": \"{{otherUserId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/messages/threads"
+          }
+        },
+        {
+          "name": "GET /api/messages/threads/:threadId/messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/messages/threads/{{threadId}}/messages?page=1&limit=20"
+          }
+        },
+        {
+          "name": "POST /api/messages/threads/:threadId/messages",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Hi, can we schedule a due diligence call?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/messages/threads/{{threadId}}/messages"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "item": [
+        {
+          "name": "GET /api/favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/favorites"
+          }
+        },
+        {
+          "name": "POST /api/favorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingId\": \"{{listingId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/favorites"
+          }
+        },
+        {
+          "name": "DELETE /api/favorites/:listingId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/favorites/{{listingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recommendations",
+      "item": [
+        {
+          "name": "GET /api/recommendations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recommendations?limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contact",
+      "item": [
+        {
+          "name": "POST /api/contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dinushka\",\n  \"email\": \"dinushka@example.com\",\n  \"message\": \"Need help with valuation workflow.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/contact"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Calculators",
+      "item": [
+        {
+          "name": "POST /api/calculators/exit-value",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalRevenue\": 4800000,\n  \"industryRiskMultiple\": 3,\n  \"growthRatePercent\": 10,\n  \"customerStabilityMultiple\": 1.05,\n  \"ownerDependenceMultiple\": 0.95,\n  \"ageMultiple\": 1.1\n}"
+            },
+            "url": "{{baseUrl}}/api/calculators/exit-value"
+          }
+        },
+        {
+          "name": "POST /api/calculators/net-working-capital",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"industry\": \"retail\",\n  \"cash\": 100000,\n  \"accountsReceivable\": 50000,\n  \"stockInventory\": 75000,\n  \"shortTermInvestment\": 25000,\n  \"accountsPayable\": 40000,\n  \"unearnedRevenue\": 15000,\n  \"taxPayable\": 35000,\n  \"accruedExpenses\": 15000,\n  \"tradeDebt\": 15000,\n  \"grossSales\": 500000,\n  \"salesReturns\": 25000,\n  \"expectedGrowthRatePercent\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/calculators/net-working-capital"
+          }
+        },
+        {
+          "name": "POST /api/calculators/deal-affordability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cashAvailable\": 1000000,\n  \"leveragePercent\": 55,\n  \"interestRatePercent\": 12,\n  \"loanTermYears\": 3,\n  \"sdeMultiple\": 3,\n  \"businessSde\": 2200000\n}"
+            },
+            "url": "{{baseUrl}}/api/calculators/deal-affordability"
+          }
+        },
+        {
+          "name": "POST /api/calculators/buying-power",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cashAvailable\": 100000,\n  \"leveragePercent\": 80,\n  \"interestRatePercent\": 8.5,\n  \"loanTermYears\": 10,\n  \"sdeMultiple\": 3,\n  \"minCoverageRatio\": 1.3\n}"
+            },
+            "url": "{{baseUrl}}/api/calculators/buying-power"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+/node_modules/
+/.idea/
+random-data.js
+random-data.ts
+request.json
+src/service-account.json
+recaptcha.txt
+docker-compose.yml
